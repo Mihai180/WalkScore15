@@ -1,0 +1,19 @@
+<div class="layout">
+  <aside class="panel">
+    <h2>Analiză accesibilitate</h2>
+    <label for="address">Adresă</label>
+    <input id="address" type="search" placeholder="ex. Piața Universității" disabled />
+    <button type="button" disabled>Analizează (în curând)</button>
+    @if (selected(); as s) {
+      <p class="hint">Punct selectat: {{ s.lat.toFixed(5) }}, {{ s.lon.toFixed(5) }}</p>
+    } @else {
+      <p class="hint">Faceți clic pe hartă pentru a selecta o locație.</p>
+    }
+  </aside>
+  <div class="map-wrap">
+    <div #mapView class="map-view"></div>
+    @if (loading()) {
+      <div class="overlay"><app-loading-spinner label="Se încarcă harta..." /></div>
+    }
+  </div>
+</div>

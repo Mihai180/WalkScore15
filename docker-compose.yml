@@ -1,0 +1,24 @@
+# Bază de date locală pentru dezvoltare (alternativă la Supabase).
+# Pornire: docker compose up -d   → postgresql://walkscore:walkscore@localhost:5433/walkscore15
+# Schema și seed-ul se aplică automat la prima pornire (volum gol).
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: walkscore15-db
+    environment:
+      POSTGRES_USER: walkscore
+      POSTGRES_PASSWORD: walkscore
+      POSTGRES_DB: walkscore15
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U walkscore -d walkscore15"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:

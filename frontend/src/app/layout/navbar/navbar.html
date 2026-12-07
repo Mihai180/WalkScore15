@@ -1,0 +1,23 @@
+<nav class="navbar">
+  <a class="brand" routerLink="/harta">WalkScore15</a>
+  <ul class="links">
+    <li><a routerLink="/harta" routerLinkActive="active">Harta</a></li>
+    <li><a routerLink="/cartiere" routerLinkActive="active">Cartiere</a></li>
+    @if (auth.isLoggedIn()) {
+      <li><a routerLink="/favorite" routerLinkActive="active">Favorite</a></li>
+      <li><a routerLink="/istoric" routerLinkActive="active">Istoric</a></li>
+    }
+    @if (auth.isAdmin()) {
+      <li><a routerLink="/admin" routerLinkActive="active">Administrare</a></li>
+    }
+  </ul>
+  <div class="account">
+    @if (auth.isLoggedIn()) {
+      <span class="user">{{ auth.user()?.name }}</span>
+      <button type="button" (click)="logout()">Deconectare</button>
+    } @else {
+      <a routerLink="/autentificare">Autentificare</a>
+      <a class="primary" routerLink="/inregistrare">Înregistrare</a>
+    }
+  </div>
+</nav>

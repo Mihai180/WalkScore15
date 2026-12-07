@@ -1,0 +1,8 @@
+<div class="stack" aria-live="polite">
+  @for (n of notifications.items(); track n.id) {
+    <div class="toast" [class]="n.kind" role="status">
+      <span>{{ n.message }}</span>
+      <button type="button" aria-label="Închide" (click)="notifications.dismiss(n.id)">×</button>
+    </div>
+  }
+</div>
