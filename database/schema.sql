@@ -95,3 +95,16 @@ CREATE TABLE IF NOT EXISTS favorites (
 );
 CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites (user_id);
 CREATE INDEX IF NOT EXISTS idx_favorites_location ON favorites USING GIST (location);
+
+-- ---------------------------------------------------------------------------
+-- Securitate Supabase: Supabase expune schema public prin Data API (cheia anon).
+-- Activăm RLS fără politici => tabelele NU sunt accesibile prin API-ul public.
+-- Backend-ul Flask se conectează direct (rolul postgres, owner), deci nu este afectat.
+-- ---------------------------------------------------------------------------
+ALTER TABLE users              ENABLE ROW LEVEL SECURITY;
+ALTER TABLE categories         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE points_of_interest ENABLE ROW LEVEL SECURITY;
+ALTER TABLE neighborhoods      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sample_points      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analyses           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE favorites          ENABLE ROW LEVEL SECURITY;
