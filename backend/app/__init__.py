@@ -4,7 +4,7 @@ from flask_jwt_extended import JWTManager
 
 from . import db
 from .config import Config
-from .errors import register_error_handlers
+from .errors import register_error_handlers, register_jwt_error_handlers
 
 
 def create_app(config_class=Config) -> Flask:
@@ -13,7 +13,7 @@ def create_app(config_class=Config) -> Flask:
     app.json.ensure_ascii = False  # diacritice în răspunsurile JSON
 
     CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
-    JWTManager(app)
+    register_jwt_error_handlers(JWTManager(app))
     db.init_app(app)
     register_error_handlers(app)
 

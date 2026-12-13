@@ -37,6 +37,17 @@ def register_error_handlers(app):
         return _payload(500, "internal_error", "Eroare internă a serverului")
 
 
+def register_jwt_error_handlers(jwt):
+    """Erorile flask-jwt-extended (implicit 401/422 cu {"msg": ...}) ies ca 401 în formatul general,
+    ca frontend-ul să delogheze utilizatorul la orice token lipsă, invalid sau expirat."""
+    def unauthorized(message):
+        return _payload(401, "unauthorized", message)
+
+    jwt.unauthorized_loader(lambda _reason: unauthorized("Autentificare necesară"))
+    jwt.invalid_token_loader(lambda _reason: unauthorized("Token de autentificare invalid"))
+    jwt.expired_token_loader(lambda _header, _payload_: unauthorized("Sesiunea a expirat"))
+
+
 def not_implemented(feature: str):
     """Folosit de endpoint-urile schelet până la implementarea din M2."""
     raise APIError(f"{feature} - în curs de implementare (M2)", 501)
