@@ -1,4 +1,41 @@
-<section class="page">
-  <h1>Înregistrare</h1>
-  <p>Formularul de înregistrare (F13) — în implementare.</p>
+<section class="page auth-page">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>Înregistrare</h1>
+
+    @if (serverError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <label for="name">Nume</label>
+    <input id="name" type="text" formControlName="name" autocomplete="name" [class.invalid]="invalid('name')" />
+    @if (invalid('name')) {
+      <small class="field-error">{{ message('name') }}</small>
+    }
+
+    <label for="email">Adresă de e-mail</label>
+    <input id="email" type="email" formControlName="email" autocomplete="email" [class.invalid]="invalid('email')" />
+    @if (invalid('email')) {
+      <small class="field-error">{{ message('email') }}</small>
+    }
+
+    <label for="password">Parolă</label>
+    <input id="password" type="password" formControlName="password" autocomplete="new-password" [class.invalid]="invalid('password')" />
+    @if (invalid('password')) {
+      <small class="field-error">{{ message('password') }}</small>
+    } @else {
+      <small class="field-hint">Minimum 8 caractere, cel puțin o literă și o cifră.</small>
+    }
+
+    <label for="confirm">Confirmare parolă</label>
+    <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" [class.invalid]="invalid('confirm')" />
+    @if (invalid('confirm')) {
+      <small class="field-error">{{ message('confirm') }}</small>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Se creează contul...' : 'Creează cont' }}
+    </button>
+
+    <p class="switch">Aveți deja cont? <a routerLink="/autentificare">Autentificați-vă</a></p>
+  </form>
 </section>

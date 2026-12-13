@@ -12,6 +12,7 @@ export interface Category {
   name: string;
   weight: number;
   target_count: number;
+  poi_count?: number;
 }
 
 export interface PoiProperties {
@@ -26,6 +27,28 @@ export interface PoiProperties {
 export interface PoiCollection {
   type: 'FeatureCollection';
   features: { type: 'Feature'; id: number; geometry: { type: 'Point'; coordinates: [number, number] }; properties: PoiProperties }[];
+}
+
+export interface AuthResponse {
+  access_token: string;
+  user: User;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest extends LoginRequest {
+  name: string;
+}
+
+export interface GeocodeCandidate {
+  address: string;
+  score: number;
+  lon: number;
+  lat: number;
+  city: string | null;
 }
 
 export interface ApiError {

@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Category, PoiCollection } from '../models';
+import { AuthResponse, Category, GeocodeCandidate, LoginRequest, PoiCollection, RegisterRequest, User } from '../models';
 
 /** Punct unic de acces către REST API-ul Flask. */
 @Service()
@@ -37,5 +37,21 @@ export class Api {
 
   pois(categoryIds?: number[]) {
     return this.get<PoiCollection>('/pois', categoryIds?.length ? { category: categoryIds.join(',') } : undefined);
+  }
+
+  login(body: LoginRequest) {
+    return this.post<AuthResponse>('/auth/login', body);
+  }
+
+  register(body: RegisterRequest) {
+    return this.post<AuthResponse>('/auth/register', body);
+  }
+
+  me() {
+    return this.get<User>('/auth/me');
+  }
+
+  geocode(address: string) {
+    return this.get<GeocodeCandidate[]>('/geocode', { address });
   }
 }

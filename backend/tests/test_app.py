@@ -42,5 +42,5 @@ def test_unknown_route_returns_json_404(client):
 
 
 def test_skeleton_endpoint_returns_501(client):
-    res = client.post("/api/accessibility/analyze", json={})
+    res = client.get("/api/neighborhoods")
     assert res.status_code == 501

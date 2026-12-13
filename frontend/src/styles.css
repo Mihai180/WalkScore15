@@ -43,3 +43,32 @@ button {
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .page { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem; }
+
+/* Formulare de autentificare / înregistrare (F13) */
+.auth-page { display: flex; justify-content: center; }
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.75rem;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 10px;
+}
+.auth-card h1 { margin: 0 0 0.75rem; font-size: 1.4rem; }
+.auth-card label { margin-top: 0.5rem; font-weight: 500; font-size: 0.95rem; }
+.auth-card button { margin-top: 1rem; }
+.auth-card .switch { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--ws-muted); text-align: center; }
+input.invalid { border-color: var(--ws-danger); }
+.field-error { color: var(--ws-danger); font-size: 0.85rem; }
+.field-hint { color: var(--ws-muted); font-size: 0.85rem; }
+.form-error {
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: #fdecea;
+  color: var(--ws-danger);
+  font-size: 0.9rem;
+}
