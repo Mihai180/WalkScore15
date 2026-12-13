@@ -1,13 +1,58 @@
 <div class="layout">
   <aside class="panel">
     <h2>Analiză accesibilitate</h2>
-    <label for="address">Adresă</label>
-    <input id="address" type="search" placeholder="ex. Piața Universității" disabled />
-    <button type="button" disabled>Analizează (în curând)</button>
+
+    <form class="search" (ngSubmit)="search()">
+      <label for="address">Adresă</label>
+      <div class="search-row">
+        <input id="address" name="address" type="search" placeholder="ex. Piața Universității" [(ngModel)]="query" autocomplete="off" />
+        <button type="submit" [disabled]="searching()">{{ searching() ? '...' : 'Caută' }}</button>
+      </div>
+    </form>
+    @if (searchError(); as message) {
+      <p class="field-error" role="alert">{{ message }}</p>
+    }
+    @if (candidates().length) {
+      <ul class="candidates" aria-label="Rezultatele căutării">
+        @for (c of candidates(); track c.address) {
+          <li><button type="button" class="link" (click)="chooseCandidate(c)">{{ c.address }}</button></li>
+        }
+      </ul>
+    }
+
     @if (selected(); as s) {
-      <p class="hint">Punct selectat: {{ s.lat.toFixed(5) }}, {{ s.lon.toFixed(5) }}</p>
+      <div class="selection">
+        <strong>Locația selectată</strong>
+        @if (s.address) {
+          <span>{{ s.address }}</span>
+        }
+        <span class="hint">{{ s.lat.toFixed(5) }}, {{ s.lon.toFixed(5) }}</span>
+        <button type="button" class="link" (click)="clearSelection()">Șterge selecția</button>
+      </div>
     } @else {
-      <p class="hint">Faceți clic pe hartă pentru a selecta o locație.</p>
+      <p class="hint">Căutați o adresă sau faceți clic pe hartă pentru a selecta o locație.</p>
+    }
+    <button type="button" disabled>Analizează (în curând)</button>
+
+    <h3>Puncte de interes</h3>
+    @if (categories().length) {
+      <div class="filter-actions">
+        <button type="button" class="link" (click)="setAllCategories(true)">Toate</button>
+        <button type="button" class="link" (click)="setAllCategories(false)">Niciuna</button>
+      </div>
+      <ul class="categories">
+        @for (c of categories(); track c.id) {
+          <li>
+            <label>
+              <input type="checkbox" [checked]="isActive(c.id)" (change)="toggleCategory(c.id, $any($event.target).checked)" />
+              {{ c.name }}
+              @if (c.poi_count != null) {
+                <span class="count">{{ c.poi_count }}</span>
+              }
+            </label>
+          </li>
+        }
+      </ul>
     }
   </aside>
   <div class="map-wrap">

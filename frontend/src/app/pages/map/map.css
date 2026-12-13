@@ -2,7 +2,23 @@
 .layout { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
 .panel { padding: 1.25rem; border-right: 1px solid var(--ws-border); background: var(--ws-surface); display: flex; flex-direction: column; gap: 0.6rem; overflow: auto; }
 .panel h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.panel h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
 .hint { color: var(--ws-muted); font-size: 0.9rem; }
+.search { display: flex; flex-direction: column; gap: 0.35rem; }
+.search-row { display: flex; gap: 0.4rem; }
+.search-row input { flex: 1; min-width: 0; }
+.candidates, .categories { list-style: none; margin: 0; padding: 0; }
+.candidates { border: 1px solid var(--ws-border); border-radius: 6px; }
+.candidates li + li { border-top: 1px solid var(--ws-border); }
+.candidates button { width: 100%; padding: 0.5rem 0.65rem; text-align: left; }
+.candidates button:hover { background: var(--ws-hover); }
+.selection { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.65rem; border-radius: 6px; background: var(--ws-primary-soft); }
+.selection .link { align-self: flex-start; padding: 0; }
+.categories li label { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; cursor: pointer; }
+.categories .count { margin-left: auto; color: var(--ws-muted); font-size: 0.85rem; }
+.filter-actions { display: flex; gap: 0.75rem; }
+.filter-actions .link { padding: 0; }
+button.link { border: 0; background: none; color: var(--ws-primary); cursor: pointer; }
 .map-wrap { position: relative; min-height: 300px; }
 .map-view { position: absolute; inset: 0; }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(255 255 255 / 0.6); }
