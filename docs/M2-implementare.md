@@ -1,0 +1,73 @@
+# M2 – Progres (implementare)
+
+## T14 – Colectarea și importarea datelor GeoJSON, endpoint-uri pentru categorii și puncte de interes
+
+Funcționalități: F18 (colectarea, prelucrarea și importarea datelor geografice), F19 (categoriile prin
+REST API), F20 (furnizarea și filtrarea punctelor de interes prin REST API).
+
+### Importul datelor OpenStreetMap (F18)
+
+Script: `backend/scripts/import_osm.py`
+
+```bash
+cd backend && .venv\Scripts\activate
+python -m scripts.import_osm             # Overpass -> data/pois_osm.geojson -> PostGIS
+python -m scripts.import_osm --dry-run   # doar descarcă și salvează GeoJSON-ul
+python -m scripts.import_osm --from-file data/pois_osm.geojson   # reimport fără Overpass
+```
+
+1. **Colectare** – o singură interogare Overpass API pe aria administrativă `București` (`admin_level=4`),
+   cu etichetele OSM ale celor 5 categorii (tabelul din `docs/M1-setup.md`; la transport public:
+   `station=subway`, `railway=tram_stop`, `highway=bus_stop`). Serverele publice Overpass sunt des
+   ocupate, așa că scriptul încearcă mai multe servere, cu backoff exponențial.
+2. **Prelucrare**
+   - nodurile își păstrează coordonatele; pentru clădiri și parcuri (way/relation) se ia centrul (`out center`);
+   - numele: `name:ro`, apoi `name`, altfel un nume implicit pe tip („Farmacie”, „Stație de autobuz”, ...);
+   - adresa: `addr:street` + `addr:housenumber`, dacă există;
+   - se exclud obiectivele cu `access=private|no` și grădinile (`leisure=garden`) fără nume, care în
+     București sunt în mare parte spații verzi private sau ornamentale;
+   - duplicate: obiectivele cu același nume și categorie aflate la mai puțin de 60 m distanță (ex. stația
+     de pe ambele sensuri, clădire cartografiată și ca nod) sunt păstrate o singură dată.
+3. **GeoJSON** – rezultatul se salvează în `backend/data/pois_osm.geojson` (FeatureCollection de puncte,
+   proprietăți `osm_id`, `category_id`, `name`, `address`). Folderul `data/` nu intră în Git.
+4. **Import** – într-o singură tranzacție: se șterg punctele cu `source` `osm` și `seed` (punctele de test
+   din `seed.sql`), apoi se inserează noile puncte prin `COPY` cu `source = 'osm'`. Punctele adăugate de
+   administrator (altă sursă) nu sunt atinse. Cu `--keep-seed` se păstrează punctele de test.
+
+Rezultat (13.12.2026, Supabase): 9000 de elemente OSM → **7396 puncte de interes**
+
+| Categorie | Puncte |
+|---|---|
+| Educație | 747 |
+| Comerț | 2386 |
+| Recreere | 1309 |
+| Sănătate | 1240 |
+| Transport public | 1714 |
+
+Date © contribuitorii OpenStreetMap, licență ODbL.
+
+### Endpoint-uri (F19, F20)
+
+`GET /api/categories` – categoriile cu ponderea, pragul și numărul de puncte de interes:
+
+```json
+[{"id": 1, "name": "Educație", "weight": 20.0, "target_count": 2, "poi_count": 747}, ...]
+```
+
+`GET /api/pois` – GeoJSON FeatureCollection; filtre opționale, combinabile:
+
+| Parametru | Exemplu | Efect |
+|---|---|---|
+| `category` | `?category=4,5` | doar categoriile date |
+| `bbox` | `?bbox=26.09,44.43,26.11,44.44` | doar punctele din dreptunghi (`min_lon,min_lat,max_lon,max_lat`, index GiST) |
+| `limit` | `?limit=500` | numărul maxim de rezultate (1–20000) |
+
+Valorile invalide întorc `400` cu mesaj în formatul general de eroare (`{"error": {...}}`).
+
+Timpi măsurați pe Supabase: zona centrală (bbox + 2 categorii) – 62 de puncte în ~0,3 s;
+toate punctele – 7396 (~2,8 MB) în ~0,7 s.
+
+### Teste
+
+`backend/tests/test_pois.py`: validarea filtrelor `/api/pois` și prelucrarea datelor OSM (clasificare
+pe categorii, excluderi, nume implicite, adrese, eliminarea duplicatelor). `pytest`: 22/22.

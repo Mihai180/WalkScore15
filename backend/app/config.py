@@ -17,6 +17,8 @@ class Config:
     WALK_MINUTES = 15
     # Încadrarea aproximativă a municipiului București (validare coordonate)
     BUCHAREST_BBOX = (25.96, 44.33, 26.24, 44.55)  # (min_lon, min_lat, max_lon, max_lat)
+    # Limita maximă acceptată pentru /api/pois?limit=
+    POI_MAX_LIMIT = 20000
 
 
 class TestConfig(Config):

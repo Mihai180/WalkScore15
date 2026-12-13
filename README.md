@@ -36,4 +36,8 @@ npm start
 
 Teste: `cd backend && pytest` · `cd frontend && npx ng test --watch=false`
 
+Puncte de interes din OpenStreetMap (după ce baza de date e configurată):
+`cd backend && python -m scripts.import_osm`
+
 Detalii despre setup, baza de date și resursele GIS: [docs/M1-setup.md](docs/M1-setup.md).
+Implementare (M2): [docs/M2-implementare.md](docs/M2-implementare.md).
