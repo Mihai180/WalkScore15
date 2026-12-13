@@ -1,0 +1,33 @@
+export type Role = 'user' | 'admin';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  weight: number;
+  target_count: number;
+}
+
+export interface PoiProperties {
+  id: number;
+  name: string;
+  address: string | null;
+  category_id: number;
+  category: string;
+  source: string | null;
+}
+
+export interface PoiCollection {
+  type: 'FeatureCollection';
+  features: { type: 'Feature'; id: number; geometry: { type: 'Point'; coordinates: [number, number] }; properties: PoiProperties }[];
+}
+
+export interface ApiError {
+  error: { status: number; code: string; message: string; details?: unknown };
+}
