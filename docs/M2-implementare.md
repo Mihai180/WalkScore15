@@ -101,3 +101,25 @@ Funcționalități: F27 (REST API), F28 (gestionarea din interfață). Toate end
 - **Pagina `/favorite`** – listă, „Vezi pe hartă” (`/harta?lat=..&lon=..&adresa=..`), ștergere cu confirmare.
 
 Teste: `backend/tests/test_favorites.py`, `favorites.spec.ts`, `map-utils.spec.ts`.
+
+## T17 – Harta tematică și compararea cartierelor
+
+Funcționalități: F25 (harta tematică și legenda), F26 (consultarea și compararea scorurilor). Pagina `/cartiere`.
+
+- **Harta** – `ClassBreaksRenderer` cu cele 5 intervale din documentație (0–19 roșu, 20–39 portocaliu, 40–59 galben,
+  60–79 verde deschis, 80–100 verde închis); cartierele fără rezultate valide sunt gri. Încadrarea se face după
+  scorul rotunjit. Numele și scorul sunt scrise pe hartă, deci informația nu depinde doar de culoare.
+- **Indicatori** – scorul mediu (media cartierelor cu scor), cel mai ridicat și cel mai redus.
+- **Clasament** – clic pe un cartier → harta se centrează pe el; la scor egal, locul este împărțit.
+- **Comparare** – 2–3 cartiere: scor, nivel, loc și diferența față de medie.
+
+**Date de test:** `frontend/public/data/neighborhoods.test.geojson` (18 cartiere, scoruri fictive, limite
+aproximative generate în jurul centrelor). Fișierul are formatul propus pentru `GET /api/neighborhoods`, iar câmpul
+`test_data` afișează avertismentul din pagină. La T16 se schimbă doar adresa din `Api.neighborhoods()`.
+
+```json
+{"type": "Feature", "id": 1, "geometry": {"type": "MultiPolygon", ...},
+ "properties": {"id": 1, "name": "Centrul Vechi", "score": 96, "sample_count": 5}}
+```
+
+Teste: `neighborhood-stats.spec.ts` (intervale, clasament, valori lipsă).

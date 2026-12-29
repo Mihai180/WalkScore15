@@ -63,6 +63,21 @@ export interface Favorite extends NewFavorite {
   created_at: string;
 }
 
+export interface NeighborhoodProperties {
+  id: number;
+  name: string;
+  /** Media scorurilor locațiilor reprezentative; null dacă nu există rezultate valide. */
+  score: number | null;
+  sample_count: number;
+}
+
+export interface NeighborhoodCollection {
+  type: 'FeatureCollection';
+  /** Prezent doar în setul de date de test. */
+  test_data?: boolean;
+  features: { type: 'Feature'; id: number; geometry: { type: 'MultiPolygon'; coordinates: number[][][][] }; properties: NeighborhoodProperties }[];
+}
+
 export interface ApiError {
   error: { status: number; code: string; message: string; details?: unknown };
 }
