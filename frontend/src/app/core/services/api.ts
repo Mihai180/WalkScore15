@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthResponse, Category, GeocodeCandidate, LoginRequest, PoiCollection, RegisterRequest, User } from '../models';
+import { AuthResponse, Category, Favorite, GeocodeCandidate, LoginRequest, NewFavorite, PoiCollection, RegisterRequest, User } from '../models';
 
 /** Punct unic de acces către REST API-ul Flask. */
 @Service()
@@ -53,5 +53,17 @@ export class Api {
 
   geocode(address: string) {
     return this.get<GeocodeCandidate[]>('/geocode', { address });
+  }
+
+  favorites() {
+    return this.get<Favorite[]>('/favorites');
+  }
+
+  addFavorite(body: NewFavorite) {
+    return this.post<Favorite>('/favorites', body);
+  }
+
+  deleteFavorite(id: string) {
+    return this.delete<void>(`/favorites/${id}`);
   }
 }

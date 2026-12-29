@@ -51,6 +51,18 @@ export interface GeocodeCandidate {
   city: string | null;
 }
 
+export interface NewFavorite {
+  name: string;
+  address: string | null;
+  lon: number;
+  lat: number;
+}
+
+export interface Favorite extends NewFavorite {
+  id: string;
+  created_at: string;
+}
+
 export interface ApiError {
   error: { status: number; code: string; message: string; details?: unknown };
 }

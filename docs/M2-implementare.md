@@ -85,3 +85,19 @@ Funcționalități: F21 (simboluri specifice categoriilor), F22 (detalii prin fe
   lipsește din OSM) și sursa datelor. Valorile sunt inserate ca text, nu ca HTML.
 
 Teste: `frontend/src/app/pages/map/poi-display.spec.ts` (simboluri distincte, date lipsă, protecție la HTML).
+
+## T18 – Locații favorite
+
+Funcționalități: F27 (REST API), F28 (gestionarea din interfață). Toate endpoint-urile cer token JWT.
+
+| Endpoint | Rezultat |
+|---|---|
+| `GET /api/favorites` | locațiile proprii, cele mai recente primele |
+| `POST /api/favorites` `{name, lon, lat, address?}` | `201` cu locația salvată; `400` date invalide sau locație din afara Bucureștiului; `409` locație deja salvată (la mai puțin de 10 m) |
+| `DELETE /api/favorites/{id}` | `204`; `404` dacă nu există sau aparține altui utilizator |
+
+- **Harta** – după selectarea unei locații, utilizatorul autentificat o salvează cu un nume. Vizitatorul este
+  trimis la autentificare și revine pe hartă cu aceeași locație selectată.
+- **Pagina `/favorite`** – listă, „Vezi pe hartă” (`/harta?lat=..&lon=..&adresa=..`), ștergere cu confirmare.
+
+Teste: `backend/tests/test_favorites.py`, `favorites.spec.ts`, `map-utils.spec.ts`.
