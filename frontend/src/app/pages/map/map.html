@@ -45,6 +45,7 @@
           <li>
             <label>
               <input type="checkbox" [checked]="isActive(c.id)" (change)="toggleCategory(c.id, $any($event.target).checked)" />
+              <svg class="poi-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="symbolOf(c.id).path" [attr.fill]="symbolOf(c.id).color" /></svg>
               {{ c.name }}
               @if (c.poi_count != null) {
                 <span class="count">{{ c.poi_count }}</span>

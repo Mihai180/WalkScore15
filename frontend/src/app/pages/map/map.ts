@@ -7,8 +7,10 @@ import ArcGISMap from '@arcgis/core/Map';
 import Point from '@arcgis/core/geometry/Point';
 import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer';
 import GraphicsLayer from '@arcgis/core/layers/GraphicsLayer';
+import UniqueValueRenderer from '@arcgis/core/renderers/UniqueValueRenderer';
 import SimpleMarkerSymbol from '@arcgis/core/symbols/SimpleMarkerSymbol';
 import MapView from '@arcgis/core/views/MapView';
+import Expand from '@arcgis/core/widgets/Expand';
 import Legend from '@arcgis/core/widgets/Legend';
 
 import { environment } from '../../../environments/environment';
@@ -17,8 +19,38 @@ import { Api } from '../../core/services/api';
 import { Notification } from '../../core/services/notification';
 import { LoadingSpinner } from '../../shared/loading-spinner/loading-spinner';
 import { categoryFilter, inBucharest } from './map-utils';
+import { poiPopupContent, poiSymbol } from './poi-display';
 
 const BUCHAREST_CENTER: [number, number] = [26.1025, 44.4268];
+
+function poiMarker(categoryId: number): SimpleMarkerSymbol {
+  const { color, path } = poiSymbol(categoryId);
+  return new SimpleMarkerSymbol({ style: 'path', path, color, size: 10, outline: { color: [255, 255, 255], width: 0.75 } });
+}
+
+/** Simbol propriu fiecărei categorii (F21); simbolurile cresc odată cu nivelul de zoom. */
+function poiRenderer(categories: Category[]): UniqueValueRenderer {
+  return new UniqueValueRenderer({
+    field: 'category_id',
+    legendOptions: { title: 'Categorie' },
+    // simbol neutru doar până la încărcarea categoriilor
+    defaultSymbol: categories.length ? null : poiMarker(0),
+    uniqueValueInfos: categories.map((c) => ({ value: c.id, label: c.name, symbol: poiMarker(c.id) })),
+    visualVariables: [
+      {
+        type: 'size',
+        valueExpression: '$view.scale',
+        legendOptions: { showLegend: false },
+        stops: [
+          { value: 5_000, size: 16 },
+          { value: 20_000, size: 11 },
+          { value: 80_000, size: 7 },
+          { value: 300_000, size: 4 },
+        ],
+      },
+    ],
+  });
+}
 
 export interface SelectedLocation {
   lon: number;
@@ -27,7 +59,7 @@ export interface SelectedLocation {
 }
 
 /** Harta interactivă (F01), selectarea locației (F02), filtrarea punctelor de interes (F03),
- *  căutarea adreselor și marcarea locației (F05). Analiza și scorul: T06. */
+ *  căutarea adreselor și marcarea locației (F05), simboluri pe categorii (F21) și pop-up-uri (F22). Analiza și scorul: T06. */
 @Component({
   imports: [FormsModule, LoadingSpinner],
   selector: 'app-map',
@@ -58,7 +90,12 @@ export class MapPage implements OnInit, AfterViewInit, OnDestroy {
     title: 'Puncte de interes',
     url: `${this.api.baseUrl}/pois`,
     outFields: ['*'],
-    popupTemplate: { title: '{name}', content: '{category}<br>{address}' },
+    renderer: poiRenderer([]),
+    popupTemplate: {
+      title: '{name}',
+      outFields: ['*'],
+      content: (event: { graphic: Graphic }) => poiPopupContent(event.graphic.attributes),
+    },
   });
 
   ngOnInit(): void {
@@ -66,6 +103,7 @@ export class MapPage implements OnInit, AfterViewInit, OnDestroy {
       next: (cats) => {
         this.categories.set(cats);
         this.activeCategories.set(new Set(cats.map((c) => c.id)));
+        this.poiLayer.renderer = poiRenderer(cats);
       },
       error: () => this.notify.error('Categoriile nu au putut fi încărcate.'),
     });
@@ -86,7 +124,18 @@ export class MapPage implements OnInit, AfterViewInit, OnDestroy {
       zoom: 12,
       constraints: { minZoom: 10 },
     });
-    this.view.ui.add(new Legend({ view: this.view }), 'bottom-left');
+    // Pe ecrane mici legenda pornește închisă, ca să nu acopere harta
+    this.view.ui.add(
+      new Expand({
+        view: this.view,
+        content: new Legend({ view: this.view }),
+        expanded: !window.matchMedia('(max-width: 768px)').matches,
+        mode: 'floating',
+        expandTooltip: 'Afișează legenda',
+        collapseTooltip: 'Ascunde legenda',
+      }),
+      'bottom-left',
+    );
 
     // F02: selectare directă pe hartă (clicul pe un punct de interes deschide doar pop-up-ul)
     this.view.on('click', async (e) => {
@@ -174,6 +223,8 @@ export class MapPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ------------------------------------------------------------------ F03: filtrare categorii
+
+  protected readonly symbolOf = poiSymbol;
 
   isActive(id: number): boolean {
     return this.activeCategories().has(id);
