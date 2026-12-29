@@ -1,4 +1,80 @@
-<section class="page">
-  <h1>Analiza cartierelor</h1>
-  <p>Harta tematică și compararea scorurilor cartierelor (F25, F26) — în implementare.</p>
-</section>
+<div class="layout">
+  <aside class="panel">
+    <h1>Analiza cartierelor</h1>
+    @if (loading()) {
+      <app-loading-spinner label="Se încarcă scorurile cartierelor..." />
+    } @else if (failed()) {
+      <p>Scorurile cartierelor nu au putut fi încărcate.</p>
+      <button type="button" class="retry" (click)="load()">Reîncearcă</button>
+    } @else {
+      @if (data()?.test_data) {
+        <p class="test-data" role="note"><strong>Date de test.</strong> Scorurile și limitele cartierelor sunt orientative.</p>
+      }
+
+      @if (summary(); as s) {
+        <dl class="summary">
+          <div><dt>Scor mediu</dt><dd>{{ s.average }}</dd></div>
+          <div><dt>Cel mai ridicat</dt><dd>{{ s.best.score!.toFixed(0) }}<span>{{ s.best.name }}</span></dd></div>
+          <div><dt>Cel mai redus</dt><dd>{{ s.worst.score!.toFixed(0) }}<span>{{ s.worst.name }}</span></dd></div>
+        </dl>
+      }
+
+      <section aria-labelledby="compare-title">
+        <h2 id="compare-title">Comparare</h2>
+        @if (compared().length) {
+          <ul class="compare">
+            @for (n of compared(); track n.id) {
+              <li>
+                <div class="compare-head">
+                  <strong>{{ n.name }}</strong>
+                  <button type="button" class="link" [attr.aria-label]="'Elimină ' + n.name + ' din comparare'" (click)="toggleCompared(n.id, false)">Elimină</button>
+                </div>
+                <div class="bar-row">
+                  <div class="track"><div class="bar" [style.width.%]="n.score" [style.background]="levelOf(n.score).color"></div></div>
+                  <strong>{{ n.score }}</strong>
+                </div>
+                <span class="meta">{{ levelOf(n.score).label }} · locul {{ n.rank }} · {{ difference(n.score!) }} față de medie</span>
+              </li>
+            }
+          </ul>
+          @if (compared().length === 1) {
+            <p class="meta">Mai bifați cel puțin un cartier pentru comparare.</p>
+          }
+        } @else {
+          <p class="meta">Bifați 2–{{ maxCompared }} cartiere din clasament pentru a le compara.</p>
+        }
+      </section>
+
+      <section aria-labelledby="ranking-title">
+        <h2 id="ranking-title">Clasament</h2>
+        <table class="ranking">
+          <thead>
+            <tr><th scope="col">Loc</th><th scope="col">Cartier</th><th scope="col">Nivel</th><th scope="col" class="num">Scor</th><th scope="col">Compară</th></tr>
+          </thead>
+          <tbody>
+            @for (n of ranking(); track n.id) {
+              <tr>
+                <td>{{ n.rank ?? '–' }}</td>
+                <td><button type="button" class="link" (click)="focus(n.id)">{{ n.name }}</button></td>
+                <td><span class="swatch" [style.background]="levelOf(n.score).color"></span>{{ levelOf(n.score).label }}</td>
+                <td class="num">{{ n.score ?? '–' }}</td>
+                <td class="check">
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Compară ' + n.name"
+                    [checked]="isCompared(n.id)"
+                    [disabled]="n.score == null || (!isCompared(n.id) && comparedIds().length >= maxCompared)"
+                    (change)="toggleCompared(n.id, $any($event.target).checked)"
+                  />
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">Nu există cartiere.</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  </aside>
+  <div class="map-wrap"><div #mapView class="map-view"></div></div>
+</div>

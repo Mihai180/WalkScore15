@@ -72,3 +72,8 @@ input.invalid { border-color: var(--ws-danger); }
   color: var(--ws-danger);
   font-size: 0.9rem;
 }
+
+/* Pop-up punct de interes (F22) – randat de ArcGIS în afara componentei */
+.poi-popup { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.75rem; margin: 0; padding-left: 0.65rem; border-left: 3px solid var(--poi-color); }
+.poi-popup dt { color: var(--ws-muted); }
+.poi-popup dd { margin: 0; }

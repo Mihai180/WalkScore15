@@ -1,0 +1,9 @@
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.item, .empty { padding: 1rem 1.25rem; background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: 10px; }
+.item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.info { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; overflow-wrap: anywhere; }
+.meta { color: var(--ws-muted); font-size: 0.85rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.map-link, .empty a { color: var(--ws-primary); }
+.secondary { background: var(--ws-surface); color: var(--ws-text); border-color: var(--ws-border); }
+.danger { background: var(--ws-danger); border-color: var(--ws-danger); }

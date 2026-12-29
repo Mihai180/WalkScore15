@@ -8,6 +8,13 @@ export function categoryFilter(selectedIds: number[]): string {
   return selectedIds.length ? `category_id IN (${selectedIds.join(',')})` : '1=0';
 }
 
+/** Locația primită prin URL (`/harta?lat=..&lon=..&adresa=..`), ex. din pagina de favorite. */
+export function locationFromParams(params: { get(name: string): string | null }) {
+  const lat = parseFloat(params.get('lat') ?? '');
+  const lon = parseFloat(params.get('lon') ?? '');
+  return inBucharest(lon, lat) ? { lon, lat, address: params.get('adresa') } : null;
+}
+
 export function inBucharest(lon: number, lat: number): boolean {
   const b = BUCHAREST_BBOX;
   return lon >= b.minLon && lon <= b.maxLon && lat >= b.minLat && lat <= b.maxLat;

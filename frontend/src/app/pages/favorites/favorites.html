@@ -1,4 +1,35 @@
 <section class="page">
   <h1>Locații favorite</h1>
-  <p>Lista locațiilor salvate (F28) — în implementare.</p>
+  @if (loading()) {
+    <app-loading-spinner label="Se încarcă locațiile favorite..." />
+  } @else if (failed()) {
+    <p>Locațiile favorite nu au putut fi încărcate.</p>
+    <button type="button" (click)="load()">Reîncearcă</button>
+  } @else {
+    <ul class="list">
+      @for (f of favorites(); track f.id) {
+        <li class="item">
+          <div class="info">
+            <strong>{{ f.name }}</strong>
+            @if (f.address) {
+              <span>{{ f.address }}</span>
+            }
+            <span class="meta">{{ f.lat.toFixed(5) }}, {{ f.lon.toFixed(5) }} · salvată la {{ f.created_at | date: 'dd.MM.yyyy' }}</span>
+          </div>
+          <div class="actions">
+            @if (confirming() === f.id) {
+              <span>Ștergeți locația?</span>
+              <button type="button" class="danger" [disabled]="deleting()" (click)="remove(f)">Da, șterge</button>
+              <button type="button" class="secondary" [disabled]="deleting()" (click)="confirming.set(null)">Anulează</button>
+            } @else {
+              <a class="map-link" routerLink="/harta" [queryParams]="{ lat: f.lat, lon: f.lon, adresa: f.address }">Vezi pe hartă</a>
+              <button type="button" class="secondary" [attr.aria-label]="'Șterge ' + f.name" (click)="confirming.set(f.id)">Șterge</button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Nu aveți locații salvate. Alegeți o locație pe <a routerLink="/harta">hartă</a> și salvați-o la favorite.</li>
+      }
+    </ul>
+  }
 </section>

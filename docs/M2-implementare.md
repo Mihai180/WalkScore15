@@ -71,3 +71,55 @@ toate punctele – 7396 (~2,8 MB) în ~0,7 s.
 
 `backend/tests/test_pois.py`: validarea filtrelor `/api/pois` și prelucrarea datelor OSM (clasificare
 pe categorii, excluderi, nume implicite, adrese, eliminarea duplicatelor). `pytest`: 22/22.
+
+## T15 – Afișarea punctelor de interes pe hartă și ferestrele pop-up
+
+Funcționalități: F21 (simboluri specifice categoriilor), F22 (detalii prin ferestre pop-up).
+
+- **F21** – `UniqueValueRenderer` pe `category_id`: fiecare categorie are culoare și formă proprii (educație –
+  triunghi albastru, comerț – pătrat portocaliu, recreere – cerc verde, sănătate – cruce roșie, transport
+  public – romb mov), deci simbolurile se deosebesc și fără culoare. Aceleași simboluri apar în legendă și în
+  lista de filtre (definite o singură dată, în `pages/map/poi-display.ts`). Dimensiunea crește cu zoom-ul.
+  Legenda se poate ascunde; pe ecrane mici pornește închisă.
+- **F22** – clic pe un punct de interes → pop-up cu numele, categoria, adresa („Adresă indisponibilă” dacă
+  lipsește din OSM) și sursa datelor. Valorile sunt inserate ca text, nu ca HTML.
+
+Teste: `frontend/src/app/pages/map/poi-display.spec.ts` (simboluri distincte, date lipsă, protecție la HTML).
+
+## T18 – Locații favorite
+
+Funcționalități: F27 (REST API), F28 (gestionarea din interfață). Toate endpoint-urile cer token JWT.
+
+| Endpoint | Rezultat |
+|---|---|
+| `GET /api/favorites` | locațiile proprii, cele mai recente primele |
+| `POST /api/favorites` `{name, lon, lat, address?}` | `201` cu locația salvată; `400` date invalide sau locație din afara Bucureștiului; `409` locație deja salvată (la mai puțin de 10 m) |
+| `DELETE /api/favorites/{id}` | `204`; `404` dacă nu există sau aparține altui utilizator |
+
+- **Harta** – după selectarea unei locații, utilizatorul autentificat o salvează cu un nume. Vizitatorul este
+  trimis la autentificare și revine pe hartă cu aceeași locație selectată.
+- **Pagina `/favorite`** – listă, „Vezi pe hartă” (`/harta?lat=..&lon=..&adresa=..`), ștergere cu confirmare.
+
+Teste: `backend/tests/test_favorites.py`, `favorites.spec.ts`, `map-utils.spec.ts`.
+
+## T17 – Harta tematică și compararea cartierelor
+
+Funcționalități: F25 (harta tematică și legenda), F26 (consultarea și compararea scorurilor). Pagina `/cartiere`.
+
+- **Harta** – `ClassBreaksRenderer` cu cele 5 intervale din documentație (0–19 roșu, 20–39 portocaliu, 40–59 galben,
+  60–79 verde deschis, 80–100 verde închis); cartierele fără rezultate valide sunt gri. Încadrarea se face după
+  scorul rotunjit. Numele și scorul sunt scrise pe hartă, deci informația nu depinde doar de culoare.
+- **Indicatori** – scorul mediu (media cartierelor cu scor), cel mai ridicat și cel mai redus.
+- **Clasament** – clic pe un cartier → harta se centrează pe el; la scor egal, locul este împărțit.
+- **Comparare** – 2–3 cartiere: scor, nivel, loc și diferența față de medie.
+
+**Date de test:** `frontend/public/data/neighborhoods.test.geojson` (18 cartiere, scoruri fictive, limite
+aproximative generate în jurul centrelor). Fișierul are formatul propus pentru `GET /api/neighborhoods`, iar câmpul
+`test_data` afișează avertismentul din pagină. La T16 se schimbă doar adresa din `Api.neighborhoods()`.
+
+```json
+{"type": "Feature", "id": 1, "geometry": {"type": "MultiPolygon", ...},
+ "properties": {"id": 1, "name": "Centrul Vechi", "score": 96, "sample_count": 5}}
+```
+
+Teste: `neighborhood-stats.spec.ts` (intervale, clasament, valori lipsă).

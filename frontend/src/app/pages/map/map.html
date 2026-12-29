@@ -28,6 +28,22 @@
         }
         <span class="hint">{{ s.lat.toFixed(5) }}, {{ s.lon.toFixed(5) }}</span>
         <button type="button" class="link" (click)="clearSelection()">Șterge selecția</button>
+        @if (!auth.isLoggedIn()) {
+          <a class="favorite-link" routerLink="/autentificare" [queryParams]="{ returnUrl: returnUrl(s) }">Autentificați-vă pentru a salva la favorite</a>
+        } @else if (favoriteSaved()) {
+          <a class="favorite-link" routerLink="/favorite">Salvată · vezi favoritele</a>
+        } @else {
+          <form class="favorite" (ngSubmit)="saveFavorite()">
+            <label for="favorite-name">Salvează la favorite</label>
+            <div class="search-row">
+              <input id="favorite-name" name="favoriteName" maxlength="100" placeholder="ex. Acasă" [(ngModel)]="favoriteName" autocomplete="off" />
+              <button type="submit" [disabled]="savingFavorite()">{{ savingFavorite() ? '...' : 'Salvează' }}</button>
+            </div>
+            @if (favoriteError(); as message) {
+              <span class="field-error" role="alert">{{ message }}</span>
+            }
+          </form>
+        }
       </div>
     } @else {
       <p class="hint">Căutați o adresă sau faceți clic pe hartă pentru a selecta o locație.</p>
@@ -45,6 +61,7 @@
           <li>
             <label>
               <input type="checkbox" [checked]="isActive(c.id)" (change)="toggleCategory(c.id, $any($event.target).checked)" />
+              <svg class="poi-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="symbolOf(c.id).path" [attr.fill]="symbolOf(c.id).color" /></svg>
               {{ c.name }}
               @if (c.poi_count != null) {
                 <span class="count">{{ c.poi_count }}</span>
